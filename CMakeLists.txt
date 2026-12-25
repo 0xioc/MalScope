@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.15)
+project(MalScope CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(malscope src/main.cpp src/analyzer.cpp src/sha256.cpp src/quarantine.cpp)
+target_include_directories(malscope PRIVATE include)
