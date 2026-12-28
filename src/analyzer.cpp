@@ -67,7 +67,10 @@ bool analyze(const fs::path& file, const std::set<std::string>& signatures, Repo
         {"powershell -enc", 30},    {"vssadmin delete shadows", 50},
         {"currentversion\\run", 15}, {"/etc/shadow", 15}};
     std::string text = lower(data);
+    std::string compact;                 // zero bytes removed, to read UTF-16 text
+    for (char c : text)
+        if (c != '\0') compact += c;
     for (const auto& w : words)
-        if (text.find(w.first) != std::string::npos) add(w.second, "Contains \"" + w.first + "\"");
+        if (text.find(w.first) != std::string::npos || compact.find(w.first) != std::string::npos) add(w.second, "Contains \"" + w.first + "\"");
     return true;
 }
