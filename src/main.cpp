@@ -1,5 +1,7 @@
 #include "analyzer.hpp"
 #include "quarantine.hpp"
+#include "report.hpp"
+#include <fstream>
 #include <cstdio>
 #include <iostream>
 #ifdef _WIN32
@@ -16,11 +18,17 @@ int main(int argc, char* argv[]) {
 #endif
     std::cout << "\033[36m=== MalScope : static malware scanner ===\033[0m\n";
     if (argc < 2) {
-        std::cout << "Usage: malscope <file-or-folder> [--quarantine]\n";
+        std::cout << "Usage: malscope <file-or-folder> [--quarantine] [--report]\n";
         return 1;
     }
     fs::path root = argv[1];
-    bool isolate = argc > 2 && std::string(argv[2]) == "--quarantine";
+    bool isolate = false, save = false;
+    for (int i = 2; i < argc; ++i) {
+        std::string option = argv[i];
+        if (option == "--quarantine") isolate = true;
+        else if (option == "--report") save = true;
+        else { std::cerr << "Unknown option: " << option << "\n"; return 1; }
+    }
     std::error_code ec;
     if (!fs::exists(root, ec)) { std::cerr << "Path not found\n"; return 1; }
 
@@ -37,11 +45,19 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    std::ofstream csv;
+    if (save) {
+        csv.open("report.csv");
+        if (!csv) { std::cerr << "Cannot write report.csv\n"; return 1; }
+        csv << "file,score,type,sha256,reasons\n";
+    }
+
     int scanned = 0, flagged = 0;
     for (const auto& file : files) {
         Report r;
         if (!analyze(file, signatures, r)) continue;
         ++scanned;
+        if (save) csv << toCsvRow(file.string(), r) << "\n";
         const char* color = r.score >= 70 ? "\033[31m" : r.score >= 30 ? "\033[33m" : "\033[32m";
         const char* label = r.score >= 70 ? "DANGER " : r.score >= 30 ? "SUSPECT" : "OK     ";
         std::cout << color << "[" << label << "]\033[0m " << file.string() << "\n";
