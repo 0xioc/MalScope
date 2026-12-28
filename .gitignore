@@ -3,3 +3,5 @@ malscope
 build/
 samples/
 quarantine/
+report.csv
+tests.exe
