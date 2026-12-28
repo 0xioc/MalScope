@@ -8,16 +8,22 @@ A static malware scanner written in C++17. It inspects files without running the
 - Detection of suspicious strings
 - Detection of disguised files such as `invoice.pdf.bat`
 - Risk score from 0 to 100
+- Reads UTF-16 text used by Windows programs
+- CSV report with `--report`
 - Optional quarantine, with confirmation and a log
 
 ## Build
-    g++ -std=c++17 -Iinclude src/main.cpp src/analyzer.cpp src/sha256.cpp src/quarantine.cpp -o malscope
+    g++ -std=c++17 -Iinclude src/main.cpp src/analyzer.cpp src/sha256.cpp src/quarantine.cpp src/report.cpp -o malscope
 
 ## Run
 Run from the project folder so `signatures.txt` is found.
 
     .\malscope.exe samples                 (Windows)
     ./malscope samples --quarantine        (Linux or macOS)
+
+## Tests
+    g++ -std=c++17 -Iinclude tests/test_main.cpp src/analyzer.cpp src/sha256.cpp src/report.cpp -o tests
+    ./tests
 
 ## Safe test
 Create `samples/invoice.pdf.bat` containing the text `vssadmin delete shadows`.
